@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import MarketingScripts from "@/components/common/MarketingScripts";
 import PageTracker from "@/components/common/PageTracker";
 import Footer from "@/components/layout/Footer";
 import Header from "@/components/layout/Header";
@@ -23,6 +24,8 @@ export default function SiteLayout({ children }: { children: React.ReactNode }) 
       {/* usePathname 이 확정되지 않는 동적 경로(/cases/[id] 등)에서도 페이지 그리기를 막지 않게 */}
       <Suspense fallback={null}>
         <PageTracker />
+        {/* 네이버 프리미엄 로그·스마트로그 — 광고 분석 (정식 도메인에서만 실행) */}
+        <MarketingScripts />
       </Suspense>
     </HeaderStyleProvider>
   );

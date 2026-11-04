@@ -18,12 +18,13 @@
  *   · useSearchParams 는 정적 프리렌더 시 가장 가까운 Suspense 까지 클라이언트 렌더로 넘어가므로,
  *     Suspense fallback 으로 빈 폼을 그려 두어 초기 HTML 은 기존과 동일하게 유지
  */
-import { useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import { Suspense, useRef, useState, type FormEvent } from "react";
 import { parseQuoteQuery, type QuoteService } from "@/components/quote-calculator/data";
 import { attributionLine } from "@/lib/attribution";
 import { SITE } from "@/lib/site";
 import Eyebrow from "@/components/common/Eyebrow";
+import { markLeadPending } from "@/components/common/MarketingScripts";
 import DatePicker from "./DatePicker";
 
 /** 서비스 선택지 (기존 사이트 3개 + CCTV+스피커) */
@@ -98,7 +99,6 @@ function CheckMark({ visible }: { visible: boolean }) {
 
 /** 폼 본체 — initial 로 받은 값으로 시작 (쿼리 없으면 빈 폼) */
 function InquiryFormBody({ initial }: { initial?: Partial<Values> }) {
-  const router = useRouter();
   const [values, setValues] = useState<Values>({ ...INITIAL, ...initial });
   const [errors, setErrors] = useState<Errors>({});
   // 한 번이라도 제출을 시도했는지 (이후 입력마다 재검사)
@@ -157,7 +157,10 @@ function InquiryFormBody({ initial }: { initial?: Partial<Values> }) {
       return;
     }
     // 성공: 완료 화면으로 (버튼은 이동할 때까지 "전송 중..." 유지 — 두 번 눌리지 않게)
-    router.push("/contact/success");
+    // 광고 전환 스크립트가 메인 스크립트보다 먼저 실행되어야 해서 페이지를 새로 불러온다 (MarketingScripts 참고)
+    markLeadPending();
+    // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- 위 이유로 일부러 전체 새로고침
+    window.location.assign("/contact/success");
   };
 
   return (
