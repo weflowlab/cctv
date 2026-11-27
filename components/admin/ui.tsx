@@ -263,7 +263,16 @@ export function withinPeriod<T extends { createdAt: string }>(rows: T[], p: Peri
 }
 
 /** 기간 선택 버튼 — 누르면 프리셋 + 달력 팝오버 */
-export function PeriodSelect({ value, onChange }: { value: PeriodSel; onChange: (v: PeriodSel) => void }) {
+export function PeriodSelect({
+  value,
+  onChange,
+  allLabel,
+}: {
+  value: PeriodSel;
+  onChange: (v: PeriodSel) => void;
+  /** 맨 끝 단추("전체")의 이름을 바꿀 때 — 유입 관리는 최근 90일만 읽어 "최근 90일"로 보여 준다 */
+  allLabel?: string;
+}) {
   const [open, setOpen] = useState(false);
   const [viewY, setViewY] = useState(0);
   const [viewM, setViewM] = useState(0);
@@ -363,7 +372,7 @@ export function PeriodSelect({ value, onChange }: { value: PeriodSel; onChange: 
         }}
       >
         <CalendarDays size={15} strokeWidth={2.2} />
-        {periodLabelOf(value, now)}
+        {value.key === "all" && allLabel ? allLabel : periodLabelOf(value, now)}
         <ChevronDown size={14} strokeWidth={2.2} />
       </button>
 
@@ -417,7 +426,7 @@ export function PeriodSelect({ value, onChange }: { value: PeriodSel; onChange: 
                     setOpen(false);
                   }}
                 >
-                  {p.label}
+                  {p.key === "all" && allLabel ? allLabel : p.label}
                 </button>
               ))}
             </div>

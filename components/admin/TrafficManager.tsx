@@ -5,7 +5,7 @@
  * - 방문자 = 세션(기기당 하루). 유입 소스는 그날 첫 페이지 기준 (광고 클릭을 따로 나누지 않는다)
  * - 카드: 요약 지표 4개 → 가장 많이 들어온 곳 → 유입 경로 / 접속 기기
  *         → 날짜별 방문자(최근 14일) → 시간대별 / 이탈 페이지
- * - 데이터: GET /api/admin/analytics?days=30 (PageTracker 가 /api/track 으로 쌓은 기록)
+ * - 데이터: GET /api/admin/analytics?days=90 (PageTracker 가 /api/track 으로 쌓은 기록)
  */
 import type { LucideIcon } from "lucide-react";
 import { Clock, DoorOpen, Eye, LogIn, MousePointerClick, Smartphone, TrendingUp, Users } from "lucide-react";
@@ -481,7 +481,7 @@ function TrafficView({
     <div style={{ display: "flex", flexDirection: "column", gap: "1.25rem" }}>
       {/* 상단 바 — 기간 선택 (왼쪽) · 새로고침 (오른쪽) */}
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "0.75rem" }}>
-        <PeriodSelect value={period} onChange={setPeriod} />
+        <PeriodSelect value={period} onChange={setPeriod} allLabel="최근 90일" />
         <RefreshButton loading={loading} onClick={onRefresh} />
       </div>
 
@@ -799,7 +799,7 @@ export default function TrafficManager() {
   const load = async () => {
     setLoading(true);
     try {
-      const { ok, data } = await adminFetch<PageView[]>("/api/admin/analytics?days=30");
+      const { ok, data } = await adminFetch<PageView[]>("/api/admin/analytics?days=90") // 맨 끝 기간이 "최근 90일"이라 90일치를 받는다 (전에는 30일만 받아 "지난달"·"전체"가 덜 보였다);
       if (ok && Array.isArray(data)) setPageViews(data);
     } catch {}
     setLoading(false);

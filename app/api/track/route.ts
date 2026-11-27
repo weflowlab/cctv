@@ -1,4 +1,5 @@
-import { createPageView, setPageViewDuration } from "@/lib/pageViews";
+import { after } from "next/server";
+import { createPageView, pruneOldPageViews, setPageViewDuration } from "@/lib/pageViews";
 import { detectDevice } from "@/lib/requestInfo";
 
 /**
@@ -91,5 +92,7 @@ export async function POST(req: Request) {
     campaign: str(body.utmCampaign, 100),
     device: detectDevice(ua),
   });
+  // 1년이 지난 방문 기록 지우기 — 응답을 보낸 뒤에, 하루에 한 번만 실제로 실행된다
+  after(() => pruneOldPageViews());
   return Response.json({ id });
 }
